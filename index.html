@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bolillero y Verificador de Cartones — SITEBA Arequipa</title>
+  <style>
+    :root {
+      --bg-dark: #111317;
+      --bg-panel: #1b1f26;
+      --bg-card: #242933;
+      --crimson: #8b1e1e;
+      --crimson-bright: #b82525;
+      --gold: #eab308;
+      --gold-soft: #fde68a;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --success: #16a34a;
+      --warning: #d97706;
+      --border: #333b4a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--crimson) 0%, #18181b 55%, var(--crimson) 100%);
+      border-bottom: 3px solid var(--gold);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--gold-soft);
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      opacity: 0.92;
+    }
+
+    .round-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .round-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .round-btn.active {
+      background: var(--gold);
+      color: #111317;
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+
+    .container {
+      max-width: 1440px;
+      width: 100%;
+      margin: 18px auto;
+      padding: 0 20px 28px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1050px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Current Ball Display */
+    .ball-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: #14171d;
+      border: 2px solid var(--crimson);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .current-ball {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fef08a 24%, var(--gold) 65%, #b45309 100%);
+      color: #111317;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 28px rgba(234, 179, 8, 0.35), inset 0 -6px 12px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .current-ball.pop {
+      transform: scale(1.07);
+    }
+
+    .ball-letter {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--crimson);
+    }
+
+    .ball-number {
+      font-size: 3.1rem;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    .ball-info {
+      flex: 1;
+    }
+
+    .active-round-badge {
+      display: inline-block;
+      background: var(--crimson);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .status-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .history-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 64px;
+      overflow-y: auto;
+    }
+
+    .mini-ball {
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      color: var(--gold-soft);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .mini-ball.latest {
+      background: var(--gold);
+      color: #111317;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--crimson-bright);
+      color: #fff;
+      flex: 1.4;
+      font-size: 1.05rem;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: #3f1d1d;
+      color: #fca5a5;
+      border: 1px solid #7f1d1d;
+    }
+
+    /* 75-Ball Master Board */
+    .master-board {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .board-row {
+      display: grid;
+      grid-template-columns: 44px repeat(15, 1fr);
+      gap: 4px;
+      align-items: center;
+    }
+
+    .row-letter {
+      background: var(--crimson);
+      color: var(--gold-soft);
+      font-weight: 900;
+      font-size: 1.05rem;
+      height: 34px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cell-num {
+      height: 34px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid #2f3746;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cell-num.drawn {
+      background: var(--gold);
+      color: #111317;
+      border-color: var(--gold);
+      font-weight: 900;
+    }
+
+    /* Card Verifier */
+    .verifier-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .verifier-input {
+      flex: 1;
+      background: #14171d;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .verifier-input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .card-preview-wrap {
+      background: #14171d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: var(--gold-soft);
+      font-weight: 700;
+    }
+
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      max-width: 380px;
+      margin: 0 auto 12px;
+    }
+
+    .bingo-col-hdr {
+      background: var(--crimson);
+      color: #fff;
+      font-weight: 900;
+      text-align: center;
+      padding: 8px 0;
+      border-radius: 6px;
+      font-size: 1.05rem;
+    }
+
+    .bingo-tile {
+      height: 54px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid #3b4454;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .bingo-tile.matched {
+      background: var(--success);
+      color: #ffffff;
+      border-color: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
+    }
+
+    .bingo-tile.free {
+      background: var(--gold);
+      color: #111317;
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+
+    .verdict-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border-left: 4px solid var(--gold);
+    }
+
+    .verdict-box.winner {
+      background: #143320;
+      border-left-color: #22c55e;
+      color: #bbf7d0;
+    }
+
+    .batch-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .batch-box label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .batch-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .batch-input {
+      width: 110px;
+      background: #14171d;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .output-area {
+      width: 100%;
+      height: 110px;
+      margin-top: 8px;
+      background: #0f1115;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.78rem;
+      font-family: Consolas, monospace;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-title">GRAN BINGO MAGISTERIAL — SITEBA AREQUIPA</div>
+      <div class="brand-sub" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:4px;">
+        <span>Sindicato de Trabajadores de la Educación de las Bases de Arequipa (Base FENATE PERÚ)</span>
+        <a href="carton_virtual_siteba.html" target="_blank" style="background:#eab308; color:#111317; text-decoration:none; font-weight:800; font-size:0.78rem; padding:3px 10px; border-radius:999px;">Abrir Cartón Virtual ↗</a>
+      </div>
+    </div>
+    <div class="round-bar" id="roundBar">
+      <button class="round-btn active" data-round="1.ª Jugada (Letra L / Línea)">1.ª Letra L / Línea</button>
+      <button class="round-btn" data-round="2.ª Jugada (Letra U / Marco)">2.ª Letra U / Marco</button>
+      <button class="round-btn" data-round="3.ª Jugada (Apagón Preliminar)">3.ª Apagón Preliminar</button>
+      <button class="round-btn" data-round="4.ª Jugada (Gran Apagón Final)">4.ª Gran Apagón</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Bolillero and 75-Ball Board -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>BOLILLERO EN VIVO (75 BOLILLAS: B-I-N-G-O)</span>
+        <span id="counterBadge">Salidas: 0 / 75</span>
+      </div>
+
+      <div class="ball-stage">
+        <div class="current-ball" id="currentBall">
+          <div class="ball-letter" id="ballLetter">--</div>
+          <div class="ball-number" id="ballNumber">--</div>
+        </div>
+        <div class="ball-info">
+          <div class="active-round-badge" id="activeRoundBadge">1.ª Jugada (Letra L / Línea)</div>
+          <div class="status-text" id="statusText">Listo para iniciar la jugada en vivo</div>
+          <div style="font-size:0.82rem; color:var(--text-muted);">Últimas bolillas cantadas:</div>
+          <div class="history-strip" id="historyStrip"></div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button class="btn btn-primary" id="drawBtn" onclick="drawBall()">SACAR BOLILLA</button>
+        <button class="btn btn-secondary" id="voiceBtn" onclick="toggleVoice()">Voz: Activada</button>
+        <button class="btn btn-danger" onclick="resetBoard()">Reiniciar Ronda</button>
+      </div>
+
+      <div class="master-board" id="masterBoard"></div>
+    </section>
+
+    <!-- Right Column: Card Verifier and Series Generator -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>VERIFICADOR OFICIAL DE CARTONES</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">Serie determinística 0001–9999</span>
+      </div>
+
+      <div class="verifier-box">
+        <input
+          type="text"
+          id="cardInput"
+          class="verifier-input"
+          placeholder="Ingrese N.° de cartón (ej. 0001)"
+          value="0001"
+          onkeydown="if(event.key==='Enter') verifyCard()"
+        />
+        <button class="btn btn-primary" style="flex:0 0 auto;" onclick="verifyCard()">Verificar</button>
+      </div>
+
+      <div class="card-preview-wrap">
+        <div class="card-header-meta">
+          <span id="cardTitle">CARTÓN N.° 0001</span>
+          <span id="cardHits">Aciertos: 0 / 24</span>
+        </div>
+        <div class="bingo-grid" id="bingoGrid"></div>
+        <div class="verdict-box" id="verdictBox">Ingrese un número de cartón para comprobar sus aciertos en tiempo real.</div>
+      </div>
+
+      <div class="batch-box">
+        <label>Exportar matriz de cartones (CSV / texto) para control de entrega o difusión:</label>
+        <div class="batch-row">
+          <input type="number" id="startNum" class="batch-input" value="1" min="1" max="9999" />
+          <input type="number" id="endNum" class="batch-input" value="10" min="1" max="9999" />
+          <button class="btn btn-secondary" style="padding:8px 12px; font-size:0.85rem;" onclick="exportCards()">Generar Lista</button>
+          <button class="btn btn-secondary" style="padding:8px 12px; font-size:0.85rem;" onclick="copyExport()">Copiar</button>
+        </div>
+        <textarea id="exportArea" class="output-area" readonly placeholder="Aquí aparecerán los cartones generados con formato B,I,N,G,O..."></textarea>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let drawnBalls = [];
+    let currentRound = "1.ª Jugada (Letra L / Línea)";
+    let voiceEnabled = true;
+
+    const ranges = [
+      { letter: "B", min: 1, max: 15 },
+      { letter: "I", min: 16, max: 30 },
+      { letter: "N", min: 31, max: 45 },
+      { letter: "G", min: 46, max: 60 },
+      { letter: "O", min: 61, max: 75 }
+    ];
+
+    function getLetterForNumber(n) {
+      for (const r of ranges) {
+        if (n >= r.min && n <= r.max) return r.letter;
+      }
+      return "";
+    }
+
+    // Seeded PRNG so card number N always generates the exact same unique card
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function sampleUniqueSorted(rng, min, max, count) {
+      const pool = [];
+      for (let i = min; i <= max; i++) pool.push(i);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, count).sort((a, b) => a - b);
+    }
+
+    function generateCardMatrix(cardNum) {
+      const seed = 20260000 + parseInt(cardNum, 10);
+      const rng = mulberry32(seed);
+      const cols = ranges.map(r => sampleUniqueSorted(rng, r.min, r.max, 5));
+      // grid[row][col]
+      const grid = Array.from({ length: 5 }, (_, rIdx) =>
+        Array.from({ length: 5 }, (_, cIdx) => cols[cIdx][rIdx])
+      );
+      grid[2][2] = "SITEBA";
+      return grid;
+    }
+
+    function buildMasterBoard() {
+      const board = document.getElementById("masterBoard");
+      board.innerHTML = "";
+      for (const r of ranges) {
+        const rowEl = document.createElement("div");
+        rowEl.className = "board-row";
+
+        const lEl = document.createElement("div");
+        lEl.className = "row-letter";
+        lEl.textContent = r.letter;
+        rowEl.appendChild(lEl);
+
+        for (let n = r.min; n <= r.max; n++) {
+          const cEl = document.createElement("div");
+          cEl.className = "cell-num";
+          cEl.id = "num-" + n;
+          cEl.textContent = n;
+          if (drawnBalls.includes(n)) cEl.classList.add("drawn");
+          rowEl.appendChild(cEl);
+        }
+        board.appendChild(rowEl);
+      }
+    }
+
+    function speakBall(letter, num) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(`${letter}, ${num}`);
+        utter.lang = "es-PE";
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      document.getElementById("voiceBtn").textContent = voiceEnabled ? "Voz: Activada" : "Voz: Desactivada";
+    }
+
+    function drawBall() {
+      if (drawnBalls.length >= 75) {
+        document.getElementById("statusText").textContent = "Ya salieron las 75 bolillas de esta ronda.";
+        return;
+      }
+      const remaining = [];
+      for (let n = 1; n <= 75; n++) {
+        if (!drawnBalls.includes(n)) remaining.push(n);
+      }
+      const picked = remaining[Math.floor(Math.random() * remaining.length)];
+      drawnBalls.push(picked);
+
+      const letter = getLetterForNumber(picked);
+      const ballEl = document.getElementById("currentBall");
+      document.getElementById("ballLetter").textContent = letter;
+      document.getElementById("ballNumber").textContent = picked;
+      ballEl.classList.remove("pop");
+      void ballEl.offsetWidth;
+      ballEl.classList.add("pop");
+
+      document.getElementById("statusText").textContent = `Bolilla cantada: ${letter} - ${picked}`;
+      document.getElementById("counterBadge").textContent = `Salidas: ${drawnBalls.length} / 75`;
+
+      const numCell = document.getElementById("num-" + picked);
+      if (numCell) numCell.classList.add("drawn");
+
+      renderHistory();
+      speakBall(letter, picked);
+      verifyCard();
+    }
+
+    function renderHistory() {
+      const strip = document.getElementById("historyStrip");
+      strip.innerHTML = "";
+      const recent = [...drawnBalls].reverse();
+      recent.forEach((n, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "mini-ball" + (idx === 0 ? " latest" : "");
+        chip.textContent = `${getLetterForNumber(n)}-${n}`;
+        strip.appendChild(chip);
+      });
+    }
+
+    function resetBoard() {
+      if (drawnBalls.length > 0 && !confirm("¿Desea reiniciar el bolillero para una nueva ronda?")) return;
+      drawnBalls = [];
+      document.getElementById("ballLetter").textContent = "--";
+      document.getElementById("ballNumber").textContent = "--";
+      document.getElementById("counterBadge").textContent = "Salidas: 0 / 75";
+      document.getElementById("statusText").textContent = "Tablero reiniciado — Listo para nueva jugada";
+      renderHistory();
+      buildMasterBoard();
+      verifyCard();
+    }
+
+    function checkPattern(matched) {
+      // matched is 5x5 boolean array where matched[2][2] is true (SITEBA center)
+      const lines = [];
+
+      // Rows
+      for (let r = 0; r < 5; r++) {
+        if ([0, 1, 2, 3, 4].every(c => matched[r][c])) lines.push(`Fila ${r + 1}`);
+      }
+      // Cols
+      for (let c = 0; c < 5; c++) {
+        if ([0, 1, 2, 3, 4].every(r => matched[r][c])) lines.push(`Columna ${ranges[c].letter}`);
+      }
+      // Diagonals
+      if ([0, 1, 2, 3, 4].every(i => matched[i][i])) lines.push("Diagonal principal");
+      if ([0, 1, 2, 3, 4].every(i => matched[i][4 - i])) lines.push("Diagonal secundaria");
+
+      // Letter L (col 0 + bottom row 4)
+      const isL = [0, 1, 2, 3, 4].every(r => matched[r][0]) && [0, 1, 2, 3, 4].every(c => matched[4][c]);
+      if (isL) lines.push("Letra L");
+
+      // Letter U (col 0 + col 4 + bottom row 4)
+      const isU = [0, 1, 2, 3, 4].every(r => matched[r][0]) &&
+                  [0, 1, 2, 3, 4].every(r => matched[r][4]) &&
+                  [0, 1, 2, 3, 4].every(c => matched[4][c]);
+      if (isU) lines.push("Letra U / Marco inferior");
+
+      // Full card / Apagón
+      const isFull = matched.every(row => row.every(Boolean));
+      if (isFull) lines.push("APAGÓN (CARTÓN LLENO)");
+
+      return { lines, isFull };
+    }
+
+    function verifyCard() {
+      const raw = document.getElementById("cardInput").value.trim();
+      const num = parseInt(raw, 10);
+      if (isNaN(num) || num < 1 || num > 9999) return;
+
+      const padded = String(num).padStart(4, "0");
+      const grid = generateCardMatrix(num);
+      const bingoGrid = document.getElementById("bingoGrid");
+      bingoGrid.innerHTML = "";
+
+      for (const r of ranges) {
+        const hdr = document.createElement("div");
+        hdr.className = "bingo-col-hdr";
+        hdr.textContent = r.letter;
+        bingoGrid.appendChild(hdr);
+      }
+
+      const matched = Array.from({ length: 5 }, () => Array(5).fill(false));
+      let hitsCount = 0;
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const val = grid[r][c];
+          const tile = document.createElement("div");
+          if (val === "SITEBA") {
+            tile.className = "bingo-tile free";
+            tile.textContent = "SITEBA";
+            matched[r][c] = true;
+          } else {
+            tile.textContent = val;
+            const isHit = drawnBalls.includes(val);
+            if (isHit) {
+              tile.className = "bingo-tile matched";
+              matched[r][c] = true;
+              hitsCount++;
+            } else {
+              tile.className = "bingo-tile";
+            }
+          }
+          bingoGrid.appendChild(tile);
+        }
+      }
+
+      document.getElementById("cardTitle").textContent = `CARTÓN N.° ${padded}`;
+      document.getElementById("cardHits").textContent = `Aciertos: ${hitsCount} / 24`;
+
+      const { lines, isFull } = checkPattern(matched);
+      const verdictBox = document.getElementById("verdictBox");
+
+      if (lines.length > 0) {
+        verdictBox.className = "verdict-box winner";
+        verdictBox.textContent = `¡BINGO DETECTADO EN CARTÓN ${padded}! Figuras formadas: ${lines.join(" | ")}.`;
+      } else {
+        verdictBox.className = "verdict-box";
+        verdictBox.textContent = `Cartón ${padded} verificado (${hitsCount}/24 números marcados) — Sin figura completa aún en ${currentRound}.`;
+      }
+    }
+
+    function exportCards() {
+      const start = Math.max(1, parseInt(document.getElementById("startNum").value, 10) || 1);
+      const end = Math.min(9999, parseInt(document.getElementById("endNum").value, 10) || start);
+      if (end < start) {
+        alert("El número final debe ser mayor o igual al inicial.");
+        return;
+      }
+      const limit = Math.min(end, start + 199);
+      const lines = ["Carton,B1,B2,B3,B4,B5,I1,I2,I3,I4,I5,N1,N2,N3,N4,N5,G1,G2,G3,G4,G5,O1,O2,O3,O4,O5"];
+
+      for (let n = start; n <= limit; n++) {
+        const grid = generateCardMatrix(n);
+        const flat = [];
+        for (let c = 0; c < 5; c++) {
+          for (let r = 0; r < 5; r++) {
+            flat.push(grid[r][c]);
+          }
+        }
+        lines.push(`${String(n).padStart(4, "0")},${flat.join(",")}`);
+      }
+      document.getElementById("exportArea").value = lines.join("
+");
+    }
+
+    function copyExport() {
+      const area = document.getElementById("exportArea");
+      if (!area.value.trim()) exportCards();
+      area.select();
+      document.execCommand("copy");
+    }
+
+    document.querySelectorAll(".round-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".round-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentRound = btn.dataset.round;
+        document.getElementById("activeRoundBadge").textContent = currentRound;
+        verifyCard();
+      });
+    });
+
+    buildMasterBoard();
+    renderHistory();
+    verifyCard();
+  </script>
+</body>
+</html>

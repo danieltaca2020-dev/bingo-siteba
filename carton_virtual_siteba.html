@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cartón Virtual Interactivo — Gran Bingo Magisterial SITEBA</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #1a1e26;
+      --card-bg: #232934;
+      --crimson: #8b1e1e;
+      --crimson-light: #b91c1c;
+      --gold: #eab308;
+      --gold-soft: #fde68a;
+      --marked: #16a34a;
+      --marked-border: #4ade80;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--crimson) 0%, #1c1917 100%);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .header h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold-soft);
+      letter-spacing: 0.3px;
+    }
+
+    .header p {
+      font-size: 0.78rem;
+      color: #f1f5f9;
+      margin-top: 2px;
+    }
+
+    /* Controls to load card(s) */
+    .control-panel {
+      background: var(--surface);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+    }
+
+    .control-panel input {
+      flex: 1;
+      background: #0f1115;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .control-panel input[type="number"] {
+      text-align: center;
+      font-size: 1.05rem;
+    }
+
+    .control-panel input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #111317;
+    }
+
+    .btn-crimson {
+      background: var(--crimson-light);
+      color: #fff;
+    }
+
+    .btn-dark {
+      background: #27303f;
+      color: var(--text);
+      border: 1px solid #3b4659;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+    }
+
+    .btn-whatsapp {
+      background: #15803d;
+      color: #fff;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+    }
+
+    /* Tabs when playing multiple cards */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: #232934;
+      color: var(--muted);
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #111317;
+      border-color: var(--gold);
+    }
+
+    .tab-btn.has-win {
+      border-color: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+    }
+
+    /* Quick ball marker helper */
+    .quick-mark-bar {
+      background: #141820;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quick-mark-bar label {
+      font-size: 0.78rem;
+      color: var(--gold-soft);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .quick-mark-bar input {
+      width: 78px;
+      background: #0f1115;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .quick-mark-bar input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    /* Bingo Card Container */
+    .card-box {
+      background: var(--surface);
+      border: 2px solid var(--crimson);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #2e3646;
+    }
+
+    .card-serial {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold-soft);
+    }
+
+    .player-tag {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .card-count {
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #27303f;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #e2e8f0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .col-header {
+      background: var(--crimson);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.25rem;
+      text-align: center;
+      padding: 9px 0;
+      border-radius: 8px;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      background: var(--card-bg);
+      border: 1.5px solid #3b4454;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transition: all 0.14s ease;
+    }
+
+    .cell.marked {
+      background: var(--marked);
+      border-color: var(--marked-border);
+      color: #ffffff;
+      transform: scale(0.96);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+    }
+
+    .cell.marked::after {
+      content: "✓";
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #dcfce7;
+    }
+
+    .cell.free {
+      background: linear-gradient(145deg, #fde047, #ca8a04);
+      border-color: #fef08a;
+      color: #111317;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: default;
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #141820;
+      border-left: 4px solid var(--gold);
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      line-height: 1.35;
+    }
+
+    .status-banner.win {
+      background: #143320;
+      border-left-color: #22c55e;
+      color: #bbf7d0;
+      font-weight: 700;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tip {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="header">
+      <h1>CARTÓN VIRTUAL INTERACTIVO — BINGO SITEBA</h1>
+      <p>Juega directo desde tu celular o PC sin imprimir • Toca los números para marcarlos</p>
+    </div>
+
+    <div class="control-panel">
+      <div class="row-flex">
+        <input
+          type="text"
+          id="playerNameInput"
+          placeholder="Tu Nombre y UGEL/Base (opcional)"
+          onchange="updatePlayerName()"
+        />
+      </div>
+      <div class="row-flex">
+        <input
+          type="number"
+          id="serialInput"
+          placeholder="N.° de Cartón (ej. 15)"
+          min="1"
+          max="9999"
+          inputmode="numeric"
+          onkeydown="if(event.key==='Enter') addCardFromInput()"
+        />
+        <button class="btn btn-gold" onclick="addCardFromInput()">+ Abrir Cartón</button>
+      </div>
+      <div class="tabs-bar" id="tabsBar"></div>
+    </div>
+
+    <div class="card-box">
+      <div class="card-meta">
+        <div>
+          <div class="card-serial" id="serialLabel">CARTÓN N.° 0001</div>
+          <div class="player-tag" id="playerLabel">Jugador: Sin registrar</div>
+        </div>
+        <span class="card-count" id="hitsLabel">Marcados: 0 / 24</span>
+      </div>
+
+      <!-- Quick ball check/mark input for players with multiple cards -->
+      <div class="quick-mark-bar">
+        <label for="ballCheckInput">Bolilla cantada:</label>
+        <input
+          type="number"
+          id="ballCheckInput"
+          min="1"
+          max="75"
+          placeholder="1–75"
+          inputmode="numeric"
+          onkeydown="if(event.key==='Enter') markAnnouncedBall()"
+        />
+        <button class="btn btn-gold" style="padding:6px 10px; font-size:0.8rem;" onclick="markAnnouncedBall()">Marcar en mis cartones</button>
+      </div>
+
+      <div class="grid" id="bingoGrid"></div>
+
+      <div class="status-banner" id="statusBanner">
+        Toca cualquier número en tu cartón conforme salgan las bolillas en vivo.
+      </div>
+
+      <div class="card-actions">
+        <button class="btn btn-dark" onclick="clearCurrentMarks()">Limpiar marcas</button>
+        <button class="btn btn-whatsapp" onclick="copyDirectLink()">Copiar enlace directo</button>
+        <button class="btn btn-crimson" onclick="shoutBingo()">¡CANTAR BINGO!</button>
+      </div>
+    </div>
+
+    <div class="tip">
+      <span>100 % sincronizado con el Bolillero Oficial SITEBA • Guarda tus marcas automáticamente</span>
+      <a href="index.html" style="color:#fde68a; text-decoration:none; font-weight:700; font-size:0.78rem; border:1px solid #475569; padding:4px 12px; border-radius:999px;">← Ir al Bolillero en Vivo (Comisión)</a>
+    </div>
+  </div>
+
+  <script>
+    const ranges = [
+      { letter: "B", min: 1, max: 15 },
+      { letter: "I", min: 16, max: 30 },
+      { letter: "N", min: 31, max: 45 },
+      { letter: "G", min: 46, max: 60 },
+      { letter: "O", min: 61, max: 75 }
+    ];
+
+    // Exact same deterministic generator as the official SITEBA draw board & Excel/PDF series
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function sampleUniqueSorted(rng, min, max, count) {
+      const pool = [];
+      for (let i = min; i <= max; i++) pool.push(i);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, count).sort((a, b) => a - b);
+    }
+
+    function generateCardMatrix(cardNum) {
+      const seed = 20260000 + parseInt(cardNum, 10);
+      const rng = mulberry32(seed);
+      const cols = ranges.map(r => sampleUniqueSorted(rng, r.min, r.max, 5));
+      const grid = Array.from({ length: 5 }, (_, rIdx) =>
+        Array.from({ length: 5 }, (_, cIdx) => cols[cIdx][rIdx])
+      );
+      grid[2][2] = "SITEBA";
+      return grid;
+    }
+
+    let state = {
+      playerName: "",
+      cards: [1],
+      active: 1,
+      marks: {} // { "1": [12, 34, ...] }
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem("siteba_virtual_bingo_v2");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.cards) && parsed.cards.length > 0) {
+            state = parsed;
+          }
+        }
+      } catch (e) {}
+
+      // Support URL links like ?c=15 or ?c=15,16,17&n=Juan+Perez
+      const params = new URLSearchParams(window.location.search);
+      const rawCards = params.get("c") || params.get("carton");
+      if (rawCards) {
+        const list = rawCards.split(",")
+          .map(x => parseInt(x.trim(), 10))
+          .filter(n => !isNaN(n) && n >= 1 && n <= 9999);
+        if (list.length > 0) {
+          list.forEach(n => {
+            if (!state.cards.includes(n)) state.cards.push(n);
+          });
+          state.active = list[0];
+        }
+      }
+      const urlName = params.get("n") || params.get("nombre");
+      if (urlName && urlName.trim()) {
+        state.playerName = urlName.trim();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("siteba_virtual_bingo_v2", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function updatePlayerName() {
+      const val = document.getElementById("playerNameInput").value.trim();
+      state.playerName = val;
+      saveState();
+      renderCard();
+    }
+
+    function addCardFromInput() {
+      const inp = document.getElementById("serialInput");
+      const num = parseInt(inp.value, 10);
+      if (isNaN(num) || num < 1 || num > 9999) {
+        alert("Por favor ingrese un número de cartón válido entre 1 y 9999.");
+        return;
+      }
+      if (!state.cards.includes(num)) {
+        state.cards.push(num);
+      }
+      state.active = num;
+      inp.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function selectCard(num) {
+      state.active = num;
+      saveState();
+      renderAll();
+    }
+
+    function removeCard(e, num) {
+      e.stopPropagation();
+      if (state.cards.length === 1) return;
+      state.cards = state.cards.filter(c => c !== num);
+      if (state.active === num) {
+        state.active = state.cards[0];
+      }
+      saveState();
+      renderAll();
+    }
+
+    function toggleMark(val) {
+      const key = String(state.active);
+      if (!state.marks[key]) state.marks[key] = [];
+      const idx = state.marks[key].indexOf(val);
+      if (idx >= 0) {
+        state.marks[key].splice(idx, 1);
+      } else {
+        state.marks[key].push(val);
+      }
+      saveState();
+      renderAll();
+    }
+
+    // Marks an announced ball across all loaded cards of the player
+    function markAnnouncedBall() {
+      const inp = document.getElementById("ballCheckInput");
+      const ball = parseInt(inp.value, 10);
+      if (isNaN(ball) || ball < 1 || ball > 75) {
+        alert("Ingresa un número de bolilla válido entre 1 y 75.");
+        return;
+      }
+      let hitCards = [];
+      state.cards.forEach(cardNum => {
+        const matrix = generateCardMatrix(cardNum);
+        const flat = matrix.flat();
+        if (flat.includes(ball)) {
+          const key = String(cardNum);
+          if (!state.marks[key]) state.marks[key] = [];
+          if (!state.marks[key].includes(ball)) {
+            state.marks[key].push(ball);
+          }
+          hitCards.push(String(cardNum).padStart(4, "0"));
+        }
+      });
+      saveState();
+      inp.value = "";
+      renderAll();
+
+      const banner = document.getElementById("statusBanner");
+      if (hitCards.length > 0) {
+        banner.textContent = `Bolilla ${ball} marcada automáticamente en tus cartones: N.° ${hitCards.join(", ")}.`;
+      } else {
+        banner.textContent = `La bolilla ${ball} no figura en tus cartones cargados.`;
+      }
+    }
+
+    function clearCurrentMarks() {
+      const key = String(state.active);
+      if (!state.marks[key] || state.marks[key].length === 0) return;
+      if (!confirm(`¿Limpiar todas las marcas del Cartón N.° ${String(state.active).padStart(4, "0")} para empezar una nueva ronda?`)) return;
+      state.marks[key] = [];
+      saveState();
+      renderAll();
+    }
+
+    function checkPatternsForCard(cardNum) {
+      const matrix = generateCardMatrix(cardNum);
+      const markedList = state.marks[String(cardNum)] || [];
+      const matched = Array.from({ length: 5 }, (_, r) =>
+        Array.from({ length: 5 }, (_, c) => {
+          const val = matrix[r][c];
+          return val === "SITEBA" || markedList.includes(val);
+        })
+      );
+
+      const figures = [];
+      for (let r = 0; r < 5; r++) {
+        if ([0, 1, 2, 3, 4].every(c => matched[r][c])) figures.push(`Fila ${r + 1}`);
+      }
+      for (let c = 0; c < 5; c++) {
+        if ([0, 1, 2, 3, 4].every(r => matched[r][c])) figures.push(`Columna ${ranges[c].letter}`);
+      }
+      if ([0, 1, 2, 3, 4].every(i => matched[i][i])) figures.push("Diagonal");
+      if ([0, 1, 2, 3, 4].every(i => matched[i][4 - i])) figures.push("Diagonal");
+
+      const isL = [0, 1, 2, 3, 4].every(r => matched[r][0]) && [0, 1, 2, 3, 4].every(c => matched[4][c]);
+      if (isL) figures.push("Letra L");
+
+      const isU = [0, 1, 2, 3, 4].every(r => matched[r][0]) &&
+                  [0, 1, 2, 3, 4].every(r => matched[r][4]) &&
+                  [0, 1, 2, 3, 4].every(c => matched[4][c]);
+      if (isU) figures.push("Letra U");
+
+      const isFull = matched.every(row => row.every(Boolean));
+      if (isFull) figures.push("APAGÓN (CARTÓN LLENO)");
+
+      return { figures, matched };
+    }
+
+    function copyDirectLink() {
+      const baseUrl = window.location.href.split("?")[0];
+      const cardsParam = state.cards.join(",");
+      let link = `${baseUrl}?c=${cardsParam}`;
+      if (state.playerName) {
+        link += `&n=${encodeURIComponent(state.playerName)}`;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => {
+          alert(`Enlace directo copiado:
+${link}
+
+Puedes enviarlo por WhatsApp para abrir directamente tus cartones.`);
+        });
+      } else {
+        prompt("Copia este enlace directo de tus cartones:", link);
+      }
+    }
+
+    function shoutBingo() {
+      const padded = String(state.active).padStart(4, "0");
+      const who = state.playerName ? ` (${state.playerName})` : "";
+      alert(`¡BINGO EN CARTÓN N.° ${padded}${who}!
+
+Avisa ahora en el chat o micrófono de Google Meet diciendo:
+"¡BINGO! Cartón N.° ${padded}" para que la comisión lo verifique en pantalla.`);
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById("tabsBar");
+      bar.innerHTML = "";
+      state.cards.forEach(num => {
+        const { figures } = checkPatternsForCard(num);
+        const btn = document.createElement("div");
+        btn.className = "tab-btn" + (num === state.active ? " active" : "") + (figures.length > 0 ? " has-win" : "");
+        btn.onclick = () => selectCard(num);
+
+        const label = document.createElement("span");
+        label.textContent = `Cartón ${String(num).padStart(4, "0")}${figures.length > 0 ? " ★" : ""}`;
+        btn.appendChild(label);
+
+        if (state.cards.length > 1) {
+          const close = document.createElement("span");
+          close.textContent = "×";
+          close.style.fontWeight = "900";
+          close.style.paddingLeft = "4px";
+          close.onclick = (e) => removeCard(e, num);
+          btn.appendChild(close);
+        }
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderCard() {
+      const num = state.active;
+      const padded = String(num).padStart(4, "0");
+      const key = String(num);
+      const markedList = state.marks[key] || [];
+      const matrix = generateCardMatrix(num);
+
+      document.getElementById("playerNameInput").value = state.playerName || "";
+      document.getElementById("serialLabel").textContent = `CARTÓN N.° ${padded}`;
+      document.getElementById("playerLabel").textContent = state.playerName
+        ? `Titular: ${state.playerName}`
+        : "Titular: Escribe tu nombre arriba (opcional)";
+
+      const gridEl = document.getElementById("bingoGrid");
+      gridEl.innerHTML = "";
+
+      ranges.forEach(r => {
+        const hdr = document.createElement("div");
+        hdr.className = "col-header";
+        hdr.textContent = r.letter;
+        gridEl.appendChild(hdr);
+      });
+
+      let count = 0;
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const val = matrix[r][c];
+          const cell = document.createElement("div");
+          if (val === "SITEBA") {
+            cell.className = "cell free";
+            cell.textContent = "SITEBA";
+          } else {
+            cell.textContent = val;
+            const isMarked = markedList.includes(val);
+            cell.className = "cell" + (isMarked ? " marked" : "");
+            if (isMarked) count++;
+            cell.onclick = () => toggleMark(val);
+          }
+          gridEl.appendChild(cell);
+        }
+      }
+
+      document.getElementById("hitsLabel").textContent = `Marcados: ${count} / 24`;
+
+      const { figures } = checkPatternsForCard(num);
+      const banner = document.getElementById("statusBanner");
+      if (figures.length > 0) {
+        banner.className = "status-banner win";
+        banner.textContent = `¡FIGURA FORMADA EN CARTÓN ${padded}: ${figures.join(" • ")}! Presiona "¡CANTAR BINGO!" y dicta tu número en el Meet.`;
+      } else {
+        banner.className = "status-banner";
+        banner.textContent = `Cartón N.° ${padded} activo (${count} de 24 números marcados). Toca cualquier casilla para marcar o desmarcar.`;
+      }
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderCard();
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
