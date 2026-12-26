@@ -796,9 +796,8 @@
         }
         lines.push(`${String(n).padStart(4, "0")},${flat.join(",")}`);
       }
-      document.getElementById("exportArea").value = lines.join("
-");
-    }
+      document.getElementById("exportArea").value = lines.join("\n");
+    
 
     function copyExport() {
       const area = document.getElementById("exportArea");
