@@ -589,23 +589,6 @@ function sampleUniqueSorted(rng, min, max, count) {
   return pool.slice(0, count).sort((a, b) => a - b);
 }
 
-function generateCardGrid(cardNum) {
-  const ranges = [
-    { min: 1, max: 15 },
-    { min: 16, max: 30 },
-    { min: 31, max: 45 },
-    { min: 46, max: 60 },
-    { min: 61, max: 75 },
-  ];
-  const seed = 20260000 + parseInt(cardNum, 10);
-  const rng = mulberry32(seed);
-  const cols = ranges.map(r => sampleUniqueSorted(rng, r.min, r.max, 5));
-  const grid = Array.from({ length: 5 }, (_, rIdx) =>
-    Array.from({ length: 5 }, (_, cIdx) => cols[cIdx][rIdx])
-  );
-  grid[2][2] = "SITEBA";
-  return grid;
-}
     function buildMasterBoard() {
       const board = document.getElementById("masterBoard");
       board.innerHTML = "";
