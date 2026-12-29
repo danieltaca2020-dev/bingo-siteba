@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Envío Rápido WhatsApp — Bingo SITEBA Arequipa</title>
+  <style>
+    :root {
+      --bg: #111319;
+      --panel: #1b1e26;
+      --border: #2e3340;
+      --burgundy: #7a1c24;
+      --burgundy-dark: #5c161d;
+      --gold: #eab308;
+      --gold-dark: #b48304;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --ok: #16a34a;
+      --ok-bg: rgba(22, 163, 74, 0.16);
+      --warn: #eab308;
+      --warn-bg: rgba(234, 179, 8, 0.15);
+      --wa: #25d366;
+      --wa-dark: #1da851;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--burgundy-dark), var(--burgundy));
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      color: #f3e8e9;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .stat-card .lbl {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stat-card .val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel h2 {
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"], textarea, select {
+      background: #12151c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 78px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { opacity: 0.92; }
+
+    .btn-gold { background: var(--gold); color: #111319; }
+    .btn-burgundy { background: var(--burgundy); color: #fff; border: 1px solid var(--gold); }
+    .btn-wa { background: var(--wa); color: #0b2916; }
+    .btn-wa-disabled {
+      background: #2e3340;
+      color: #8b92a2;
+      cursor: not-allowed;
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      background: #151821;
+    }
+
+    tr.sent-row {
+      background: rgba(22, 163, 74, 0.08);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-ok { background: var(--ok-bg); color: #4ade80; border: 1px solid #166534; }
+    .badge-warn { background: var(--warn-bg); color: #fde047; border: 1px solid #854d0e; }
+    .badge-sent { background: rgba(37, 211, 102, 0.18); color: #4ade80; border: 1px solid #16a34a; }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .file-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Envío Rápido por WhatsApp — Bingo SITEBA Arequipa</h1>
+        <p>Carga tus filas del Excel, filtra solo los <strong>Pagados</strong> y envía con 1 solo clic (sin copiar ni pegar).</p>
+      </div>
+      <div class="controls" style="margin:0;">
+        <button class="btn btn-gold" onclick="abrirSiguiente()">▶ Enviar Siguiente Pagado</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="lbl">Total Cargados</div>
+        <div class="val" id="stTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Pagados (Listos)</div>
+        <div class="val" id="stPagados">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Enviados</div>
+        <div class="val" id="stEnviados">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Faltan Enviar</div>
+        <div class="val" id="stFaltan">0</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Plantilla del Mensaje (usa {nombre}, {carton} y {link})</h2>
+      <textarea id="tplInput">Hola {nombre}, tu cartón virtual N.° {carton} del Gran Bingo Magisterial SITEBA Arequipa está listo. Ábrelo aquí: {link}</textarea>
+      <p class="hint">Puedes editar el mensaje libremente; los cambios se guardan automáticamente en tu navegador.</p>
+    </section>
+
+    <section class="panel">
+      <h2>2. Importar datos desde tu Excel (CSV o Pegado rápido)</h2>
+      <div class="controls">
+        <label class="file-input-wrap">
+          <span class="btn btn-burgundy">📁 Cargar archivo CSV</span>
+          <input type="file" id="csvFile" accept=".csv,.txt" style="display:none;" onchange="leerCSV(event)" />
+        </label>
+        <input type="text" id="searchInput" placeholder="Buscar por nombre o cartón..." oninput="renderTabla()" />
+        <select id="filterSelect" onchange="renderTabla()">
+          <option value="pagados_pend">Solo Pagados por Enviar</option>
+          <option value="pagados">Todos los Pagados</option>
+          <option value="todos">Todos los Registros</option>
+        </select>
+        <button class="btn btn-outline" onclick="limpiarDatos()">Limpiar lista</button>
+      </div>
+      <p class="hint">Formato esperado (4 columnas separadas por coma o tabulación): <strong>Cartón, Nombre, Celular, EstadoPago</strong> (ej. <code>0001, Maria Quispe Flores, 948728791, Pagado</code>). También puedes pegar filas copiadas desde Excel abajo:</p>
+      <div class="controls" style="margin-top:8px;">
+        <textarea id="pasteBox" placeholder="Pega aquí filas desde Excel: Cartón | Nombre | Celular | Estado de Pago (una por línea)" style="min-height:60px;"></textarea>
+      </div>
+      <div class="controls" style="margin:0;">
+        <button class="btn btn-gold" onclick="importarPegado()">➕ Agregar filas pegadas</button>
+        <button class="btn btn-outline" onclick="cargarEjemplo()">Cargar 3 ejemplos</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>3. Lista de Envío Dinámico (1 clic por docente)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cartón</th>
+              <th>Docente / Participante</th>
+              <th>Celular (51)</th>
+              <th>Pago</th>
+              <th>Estado Envío</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const BASE_URL = "https://danieltaca2020-dev.github.io/bingo-siteba/carton_virtual_siteba.html";
+    const STORAGE_KEY = "siteba_wa_sender_v1";
+    const TPL_KEY = "siteba_wa_tpl_v1";
+
+    let registros = [];
+
+    function init() {
+      const savedTpl = localStorage.getItem(TPL_KEY);
+      if (savedTpl) document.getElementById("tplInput").value = savedTpl;
+      document.getElementById("tplInput").addEventListener("input", e => {
+        localStorage.setItem(TPL_KEY, e.target.value);
+      });
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { registros = JSON.parse(saved); } catch { registros = []; }
+      }
+      renderTabla();
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+    }
+
+    function limpiarCelular(cel) {
+      let digits = String(cel || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.length === 9) return "51" + digits;
+      if (digits.startsWith("51") && digits.length === 11) return digits;
+      return digits;
+    }
+
+    function limpiarCarton(c) {
+      const s = String(c || "").trim();
+      if (/^\d+$/.test(s)) return s.padStart(4, "0");
+      return s;
+    }
+
+    function quitarTildes(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function buildCardUrl(carton, nombre) {
+      const c = limpiarCarton(carton);
+      const n = encodeURIComponent(quitarTildes(nombre));
+      return `${BASE_URL}?c=${encodeURIComponent(c)}${nombre ? "&n=" + n : ""}`;
+    }
+
+    function buildWaUrl(reg) {
+      const tpl = document.getElementById("tplInput").value;
+      const link = buildCardUrl(reg.carton, reg.nombre);
+      const msg = tpl
+        .replace(/{nombre}/g, reg.nombre.trim())
+        .replace(/{carton}/g, limpiarCarton(reg.carton))
+        .replace(/{link}/g, link);
+      return `https://wa.me/${reg.celular}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function esPagado(estado) {
+      return String(estado || "").toLowerCase().includes("pagad");
+    }
+
+    function importarLineas(texto) {
+      const lines = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let agregados = 0;
+      for (const line of lines) {
+        const parts = line.includes("\t") ? line.split("\t") : line.includes(";") ? line.split(";") : line.split(",");
+        if (parts.length < 3) continue;
+        const carton = limpiarCarton(parts[0]);
+        if (!carton || carton.toLowerCase().includes("cart")) continue;
+        const nombre = (parts[1] || "").trim();
+        const celular = limpiarCelular(parts[2]);
+        const pago = (parts[3] || "Pendiente").trim();
+        registros.push({
+          id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          carton,
+          nombre,
+          celular,
+          pago,
+          enviado: false
+        });
+        agregados++;
+      }
+      if (agregados > 0) {
+        save();
+        renderTabla();
+      }
+    }
+
+    function importarPegado() {
+      const box = document.getElementById("pasteBox");
+      if (!box.value.trim()) return;
+      importarLineas(box.value);
+      box.value = "";
+    }
+
+    function leerCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => importarLineas(e.target.result);
+      reader.readAsText(file, "UTF-8");
+      event.target.value = "";
+    }
+
+    function cargarEjemplo() {
+      const sample = [
+        "0001\tMaria Quispe Flores\t948728791\tPagado",
+        "0002-0005\tJuan Carlos Perez\t51954123456\tPendiente",
+        "0006\tRosa Huaman Diaz\t987654321\tPagado"
+      ].join("\n");
+      importarLineas(sample);
+    }
+
+    function enviarUno(id) {
+      const reg = registros.find(r => r.id === id);
+      if (!reg) return;
+      if (!esPagado(reg.pago)) {
+        alert("Este cartón aún no figura como Pagado.");
+        return;
+      }
+      if (!reg.celular) {
+        alert("No hay un número de WhatsApp válido.");
+        return;
+      }
+      const url = buildWaUrl(reg);
+      window.open(url, "_blank");
+      reg.enviado = true;
+      save();
+      renderTabla();
+    }
+
+    function abrirSiguiente() {
+      const next = registros.find(r => esPagado(r.pago) && !r.enviado && r.celular);
+      if (!next) {
+        alert("No hay más cartones pagados pendientes de envío.");
+        return;
+      }
+      enviarUno(next.id);
+    }
+
+    function toggleEnviado(id) {
+      const reg = registros.find(r => r.id === id);
+      if (!reg) return;
+      reg.enviado = !reg.enviado;
+      save();
+      renderTabla();
+    }
+
+    function eliminarUno(id) {
+      registros = registros.filter(r => r.id !== id);
+      save();
+      renderTabla();
+    }
+
+    function limpiarDatos() {
+      if (!confirm("¿Seguro que deseas borrar toda la lista cargada?")) return;
+      registros = [];
+      save();
+      renderTabla();
+    }
+
+    function renderTabla() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const flt = document.getElementById("filterSelect").value;
+      const tbody = document.getElementById("tbody");
+
+      const pagados = registros.filter(r => esPagado(r.pago));
+      const enviados = pagados.filter(r => r.enviado);
+
+      document.getElementById("stTotal").textContent = registros.length;
+      document.getElementById("stPagados").textContent = pagados.length;
+      document.getElementById("stEnviados").textContent = enviados.length;
+      document.getElementById("stFaltan").textContent = Math.max(0, pagados.length - enviados.length);
+
+      const filtrados = registros.filter(r => {
+        if (flt === "pagados" && !esPagado(r.pago)) return false;
+        if (flt === "pagados_pend" && (!esPagado(r.pago) || r.enviado)) return false;
+        if (q && !(r.nombre.toLowerCase().includes(q) || r.carton.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#9ca3af;padding:20px;">No hay registros para mostrar con este filtro. Carga un CSV, pega tus filas o haz clic en "Cargar 3 ejemplos".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(r => {
+        const okPago = esPagado(r.pago);
+        const cardUrl = buildCardUrl(r.carton, r.nombre);
+        return `
+          <tr class="${r.enviado ? "sent-row" : ""}">
+            <td><strong>${r.carton}</strong></td>
+            <td>${r.nombre || "-"}</td>
+            <td>${r.celular || "-"}</td>
+            <td><span class="badge ${okPago ? "badge-ok" : "badge-warn"}">${r.pago}</span></td>
+            <td>
+              <span class="badge ${r.enviado ? "badge-sent" : "badge-warn"}" style="cursor:pointer;" onclick="toggleEnviado('${r.id}')" title="Clic para cambiar estado">
+                ${r.enviado ? "Enviado ✓" : "Pendiente"}
+              </span>
+            </td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${okPago && r.celular
+                ? `<button class="btn btn-wa" onclick="enviarUno('${r.id}')">Enviar WhatsApp</button>`
+                : `<button class="btn btn-wa-disabled" disabled>Falta pago</button>`
+              }
+              <a class="btn btn-outline" href="${cardUrl}" target="_blank" style="text-decoration:none;">Ver cartón</a>
+              <button class="btn btn-outline" onclick="eliminarUno('${r.id}')" title="Quitar fila">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>
